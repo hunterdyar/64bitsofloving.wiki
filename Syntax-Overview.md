@@ -24,23 +24,29 @@ The term range and pointer are used interchangably, but we will stick with 'poin
 Ranges can be nested and can consist of arbitrarily complex expressions. The first value refers to the bit location, the second to the length of bits starting at that one. [0:8] refers to the first 8 bits, [8:8] is the next 8. [0:0] is a valid but useless pointer, and [0:64] refers to the entire heap of memory.
 
 ---
-# Assignment
-There are two types of assignment. 
+# Assignment and Declaration
+Assignment (=) and variable declaration (:=) are two different operators.
 
-Assigning a range to a name, and assigning a value to a name. A value must be declared/initialized by being set to a name first.
+Assignment copies the data from the right side to the left side. If the right side is longer (more bits) than the left, the higher-end bits will be ignored. If the left side is longer, the the extra bits on the left will not be changed.
 
+Variables can be re-declared.
+
+We need to declare variables to pointers before they can be used
 ```
-a = [16:8]
+a := [0:8]
 a = 42
+b = 200
 ```
-will set the 8 bits starting at position 16 to the 42.
-while
-```
-a = 42
-```
-on it's own will fail. a doesn't refer to a pointer (yet), so it can't be assigned a value.
+will give us an error: unknown variable 'b'.
 
-## Existing Variables
+```
+a4 = 4
+b4 = 2
+a8 = b4
+```
+Here, the resulting program will a8 not equal 2. Only the first four bits of a8 were changed to the value in b4.
+
+## Preexisting Variables
 The following variables have already been defined:
 ```
 a64
@@ -48,35 +54,40 @@ a32, b32
 a16, b16, c16, d16
 a8, b8, c8, d8, e8, f8, g8, h8
 a4, b4, c4, d4, e4, f4, g4, h4, i4, k4, l4, m4, n4, o4, p4, q4
-x
 ```
 
 The number is the length. The letter is the position, in multiples of the length. (b32 is the second 32 bits, starting at 32. b4 is the second 4 bits, starting at 4).
 
+They can be overwritten (re-declared) like any other variable.
+
+In practice, it's normal to rely heavily on these preexisting pointers. Common use for declaring ones own variables is for readability/clarity, where it can save a few bytes, or for 1-bit boolean/flag style variables.
+
 # Unary Operators
 Unary operators are left-hand-sided. (So `++a8`, not a8++ as in c-inspired languages)
 
-- `~` negates. 
-- `++` increments by one.
-- `--` decrements by one.
+- `~` negates. All bits flip from positive to negative.
+- `++` increments by one. Values treated as unsigned integers. Wraps from all 1's to 0.
+- `--` decrements by one. Values treated as unsigned integers. Wraps from 0 to all 1's.
 
 # Binary Operators
-Binary is better thought of as "binary-assignment". a '+' here is like a '+=' in other languages, where the left value is also set to the result of the operation.
+Binary operators are better thought of as "binary-assignment". A '+' here is like a '+=' in other languages, where the left value is also set to the result of the operation.
 
-bits are laid out right-to-left, with the lowest value on the right (think like numbers, not like letters)
+[left] operator [right]
+
+> Bits are laid out right-to-left, with the lowest value on the right (think like numbers, not like letters)
 
 - `>>` shifts [right] bits right (inserts a zero on the left most, discards the right most)
 - `<<` shifts [right] bits left (inserts a zero on the right most, discards the left most)
 - `>>>` cycles [right] bits to the right (also called a rotate)
 - `<<<` cycles [right] bits to the left (also called a rotate)
 - `+` adds [left] and [right] as unsigned integers
-- `&` bitwise and. For any bit, true if both of the bits at that position are true, or both are false.
-- `|` bitwise or. For any bit, true if either or both of the bits at that position are true.
-- `^` bitwise exclusive or. For any bit, true if either of the bits at that position are true, but not both.
+- `&` bitwise and. For any bit, true if both [right] and [left] bits at that position are true, or both are false.
+- `|` bitwise or. For any bit, true if either or both [right] and [left] bits at that position are true.
+- `^` bitwise exclusive or. For any bit, true if either the [left] or the [right] bit at that position are true, but not both.
 
 # Control Flow
-Control Flow is done with the 'block call' syntax (dot colon semicolon), which looks like this: `[identifier].[operands]:[statement];`
-Operands are a comma separated list of at least one expression, and statements are just any valid code.
+Control Flow is done with the 'block call' syntax (dot-colon-semicolon), which looks like this: `[identifier].[operands]:[statement];`
+Operands are a comma separated list of at least one expression, and statements are just any valid code. They can be nested.
 
 - if runs the statements if the expression is non-zero
 - ifz runs the statements if the expression is zero
@@ -84,7 +95,6 @@ Operands are a comma separated list of at least one expression, and statements a
 - for runs the expression if the expression is non-zero, while also calling "decrement" on the expression each time. (shorthand 'f')
 
 ```
-a8 = 3
 if.a8:
 printint.a8
 ;
