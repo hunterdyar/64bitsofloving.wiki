@@ -8,7 +8,7 @@ Welcome to the 64bitsofloving wiki!
 
 It has two significant limitations. There are only 64 bits of heap memory, and there is no stack. Instead of a stack, just a single 16 bit register is used by the interpreter. No frames. Procedures are just repeatable blocks of code, they can't take arguments or return data.
 
-There is still some hand-holding. Jumps (if, loops, procedures) are handled for you without using this memory, and the interpreter knows if a pointer or a direct value is being stored in the register.
+There is still some hand-holding. Jumps (if, loops, procedures) are handled for you without using this memory, and the interpreter knows if a pointer or a direct value is being stored in the register. Calls to built-in functions can have multiple arguments.
 
 
 # Who is this for?
