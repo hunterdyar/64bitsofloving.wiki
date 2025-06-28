@@ -55,3 +55,16 @@ pc.'*'
 ```
 
 Step away from this document and go try to solve the challenge!
+
+## Hunter's Solution
+
+<details>
+<summary>Reveal Solution 1 (21 bytes, 9 tokens)</summary>
+<code>a8=10w.a8:--a8 pi.a8;</code>
+</details>
+
+<details>
+<summary>Reveal Solution 2 (20 bytes, 10 tokens)</summary>
+<code>a8=9 f.a8:pi.a8;pi.0</code>
+</details>
+
